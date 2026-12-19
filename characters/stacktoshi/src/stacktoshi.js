@@ -39,7 +39,7 @@
       const brow = [[.48,4.67],[.67,4.96],[.88,4.98],[.85,5.07],[1.15,5.05],
         [1.43,5.16],[1.72,5.11],[1.94,5.08],[2.24,4.89],[2.32,4.72],
         [1.84,4.84],[1.53,4.86],[1.15,4.80],[.73,4.65]];
-      const arch = x => .14 + .28*Math.max(0,1-((x-1.40)/.94)**2);
+      const arch = x => .24 + .28*Math.max(0,1-((x-1.40)/.94)**2);
       H.slab(g,brow.map(([x,y])=>[x*side,y+arch(x),2.86]),H.FRONT,.075,.97,"#584f49");
       for (const [x,y] of [[.72,4.76],[1.12,4.89],[1.48,4.94],[1.77,4.94]]) {
         line([[x,y+arch(x)],[x+.20,y+.13+arch(x+.20)]],.055,"#978c80",2.95);
@@ -57,20 +57,24 @@
     // Follow the actual sloping jaw plane. The outer lip edges sink into the
     // skin; only the middle rolls forward around the narrow opening.
     const jaw = y => 2.65 + (y-.65)*(.17/1.15);
-    const mouth = [[-.80,1.43,1.43,1.43,1.43],[-.51,1.60,1.51,1.46,1.30],
-      [-.22,1.74,1.57,1.45,1.21],[.02,1.69,1.59,1.44,1.18],
-      [.22,1.73,1.58,1.44,1.21],[.48,1.61,1.52,1.45,1.28],[.77,1.41,1.41,1.41,1.41]];
+    const mouth = [[-1.30,1.03,1.03,1.03,1.03],[-1.13,1.19,1.12,1.04,1.00],
+      [-.89,1.49,1.37,1.28,1.15],[-.56,1.73,1.58,1.49,1.30],
+      [-.23,1.84,1.66,1.58,1.34],[.02,1.81,1.67,1.59,1.33],
+      [.32,1.80,1.63,1.55,1.31],[.63,1.65,1.50,1.41,1.22],
+      [.94,1.38,1.26,1.17,1.06],[1.16,1.11,1.04,.97,.93],[1.31,.96,.96,.96,.96]];
     let previous = null;
     for (const [x,top,upper,lower,bottom] of mouth) {
-      const fullness = Math.max(0,1-(x/.77)**2);
+      const fullness = Math.max(0,1-(x/1.31)**2);
       const at = (y,d) => [x,y,jaw(y)+d];
       const row = [at(top,-.012),at((top+upper)/2,.075*fullness),at(upper,.05*fullness),
-        at(lower,.04*fullness),at((lower+bottom)/2,.09*fullness),at(bottom,-.012)];
+        at(lower,.04*fullness),at((lower+bottom)/2,.13*fullness),at(bottom,-.012)];
       const colors = ["#b28470","#a57765","#584038","#bd8e79","#b98b75"];
       if (previous) for (let j=0;j<colors.length;j++)
         H.poly(g,[previous[j],row[j],row[j+1],previous[j+1]],colors[j],H.FRONT);
       previous = row;
     }
+    stroke(g,[[-.55,1.07],[-.23,1.14],[.19,1.13],[.54,1.03]].map(([x,y]) =>
+      [x,y,jaw(y)+.015]),.065,"#b48a70");
     // Three creases follow the arch over each brow and dip above the nose.
     for (const [base,span,width] of [[5.58,2.43,.073],[5.86,2.38,.068],[6.14,2.27,.060]]) {
       const crease = [];
