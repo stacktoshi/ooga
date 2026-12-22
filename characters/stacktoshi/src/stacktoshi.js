@@ -3,7 +3,7 @@
   const BL = window.BL;
   const { makeVox } = BL.models;
   const H = BL.heroBody, { geometry, merge } = BL.models;
-  const wool = "#817b74", mint = "#c2d8cf";
+  const wool = "#817b74", mint = "#aec7c6";
   // Flat ribbon following a feature on the front of the face.
   const stroke = (g, points, width, color) => {
     for (let i = 1; i < points.length; i++) {
@@ -15,7 +15,10 @@
   };
   const face = (shut) => {
     const g = geometry(), skin = "#d9ab86";
-    H.loft(g, [[0,1.45,1.7,.72,0,.40],[.65,2.16,2.33,.78,0,.32],
+    // The chin rolls down and back into the throat. Its lowest ring sits inside the neck.
+    H.loft(g, [[-.78,1.05,1.14,.46,0,.14],[-.41,1.48,1.45,.65,0,.24],
+      [.04,1.83,1.86,.81,0,.27],[.48,2.05,2.14,.93,0,.31],
+      [.77,2.21,2.30,.95,0,.28],[1.06,2.34,2.42,.94,0,.18],
       [1.8,2.66,2.67,.85,0,.15],[3.2,3,2.84,.86],[5.7,3.03,2.84,.85],
       [6.8,2.8,2.57,.88],[7.5,1.8,1.88,.8]], skin);
     for (const side of [-1,1]) {
@@ -36,16 +39,21 @@
       line(edge,.065,"#886b59",3.055);
       line([[.74,4.40],[1.16,4.62],[1.63,4.61],[2.06,4.39]],.055,"#bd967d",3.02);
       line([[.75,3.79],[1.26,3.66],[1.72,3.69],[2.09,3.82]],.11,"#c39779",2.91);
-      const brow = [[.48,4.67],[.67,4.96],[.88,4.98],[.85,5.07],[1.15,5.05],
-        [1.43,5.16],[1.72,5.11],[1.94,5.08],[2.24,4.89],[2.32,4.72],
-        [1.84,4.84],[1.53,4.86],[1.15,4.80],[.73,4.65]];
+      const brow = [[.48,4.74],[.67,4.94],[.88,4.96],[.85,5.01],[1.15,4.99],
+        [1.43,5.07],[1.72,5.04],[1.94,5.02],[2.24,4.87],[2.32,4.76],
+        [1.84,4.87],[1.53,4.91],[1.15,4.84],[.73,4.74]];
       const arch = x => .24 + .28*Math.max(0,1-((x-1.40)/.94)**2);
-      H.slab(g,brow.map(([x,y])=>[x*side,y+arch(x),2.86]),H.FRONT,.075,.97,"#584f49");
-      for (const [x,y] of [[.72,4.76],[1.12,4.89],[1.48,4.94],[1.77,4.94]]) {
-        line([[x,y+arch(x)],[x+.20,y+.13+arch(x+.20)]],.055,"#978c80",2.95);
+      H.slab(g,brow.map(([x,y])=>[x*side,y+arch(x),2.86]),H.FRONT,.075,.97,"#65605d");
+      for (const [x,y,dy,tone] of [[.67,4.81,.12,"#999893"],[.85,4.83,.13,"#bcbcb7"],
+        [1.10,4.89,.10,"#93928d"],[1.38,4.94,.08,"#c2c0ba"],
+        [1.64,4.92,.07,"#a6a59f"],[1.89,4.91,.01,"#b7b6b0"]]) {
+        line([[x,y+arch(x)],[x+.19,y+dy+arch(x+.19)]],.05,tone,2.95);
       }
       line([[.77,3.52],[1.38,3.39],[1.9,3.48]],.085,"#ba9074",2.89);
-      line([[.66,2.38],[1.04,2.08],[1.25,1.67]],.09,"#bb9176",2.83);
+      // The cheek folds curl inward at the pinched corners of the mouth.
+      stroke(g,[[.66,2.38,2.85],[1.03,2.07,2.85],[1.28,1.64,2.80],
+        [1.33,1.36,2.72],[1.23,1.21,2.68],[1.10,1.22,2.68]].map(([x,y,z]) =>
+        [x*side,y,z]),.077,"#b5886e");
       // Thin open glasses leave the eye visible, with the temples folding back over the ears.
       line([[.32,3.85],[.72,4.00],[2.17,4.00],[2.63,3.80],[2.54,3.17],
         [2.19,2.81],[.93,2.75],[.50,3.01],[.32,3.85]],.12,"#716961",3.32);
@@ -56,25 +64,28 @@
     stroke(g,[[-.36,3.82,3.34],[0,3.96,3.56],[.36,3.82,3.34]],.12,"#8b8275");
     // Follow the actual sloping jaw plane. The outer lip edges sink into the
     // skin; only the middle rolls forward around the narrow opening.
-    const jaw = y => 2.65 + (y-.65)*(.17/1.15);
-    const mouth = [[-1.30,1.03,1.03,1.03,1.03],[-1.13,1.19,1.12,1.04,1.00],
-      [-.89,1.49,1.37,1.28,1.15],[-.56,1.73,1.58,1.49,1.30],
-      [-.23,1.84,1.66,1.58,1.34],[.02,1.81,1.67,1.59,1.33],
-      [.32,1.80,1.63,1.55,1.31],[.63,1.65,1.50,1.41,1.22],
-      [.94,1.38,1.26,1.17,1.06],[1.16,1.11,1.04,.97,.93],[1.31,.96,.96,.96,.96]];
+    const jaw = y => 2.60 + (y-1.06)*(.22/.74);
+    const mouth = [[-1.24,1.23,1.23,1.23,1.23],[-1.07,1.31,1.24,1.16,1.10],
+      [-.84,1.47,1.39,1.31,1.16],[-.52,1.72,1.60,1.53,1.26],
+      [-.21,1.87,1.70,1.63,1.32],[.02,1.85,1.73,1.66,1.34],
+      [.24,1.89,1.75,1.68,1.36],[.51,1.81,1.67,1.60,1.30],
+      [.81,1.54,1.44,1.36,1.18],[1.05,1.32,1.23,1.16,1.10],[1.24,1.24,1.24,1.24,1.24]];
     let previous = null;
     for (const [x,top,upper,lower,bottom] of mouth) {
-      const fullness = Math.max(0,1-(x/1.31)**2);
+      const fullness = Math.max(0,1-(x/1.24)**2);
       const at = (y,d) => [x,y,jaw(y)+d];
-      const row = [at(top,-.012),at((top+upper)/2,.075*fullness),at(upper,.05*fullness),
-        at(lower,.04*fullness),at((lower+bottom)/2,.13*fullness),at(bottom,-.012)];
-      const colors = ["#b28470","#a57765","#584038","#bd8e79","#b98b75"];
+      const row = [at(top,-.012),at((top+upper)/2,.15*fullness),at(upper,.145*fullness),
+        at(lower,.14*fullness),at((lower+bottom)/2,.245*fullness),at(bottom,-.012)];
+      const colors = ["#b67e6c","#a66b60","#503431","#ba8070","#ad7967"];
       if (previous) for (let j=0;j<colors.length;j++)
         H.poly(g,[previous[j],row[j],row[j+1],previous[j+1]],colors[j],H.FRONT);
       previous = row;
     }
-    stroke(g,[[-.55,1.07],[-.23,1.14],[.19,1.13],[.54,1.03]].map(([x,y]) =>
-      [x,y,jaw(y)+.015]),.065,"#b48a70");
+    for (const side of [-1,1]) {
+      stroke(g,[[.18,1.09,2.64],[.48,1.03,2.63],[.79,.90,2.62],
+        [1.05,.85,2.61],[1.27,.94,2.63],[1.47,1.15,2.65]].map(([x,y,z]) =>
+        [x*side,y,z]),.055,"#af8068");
+    }
     // Three creases follow the arch over each brow and dip above the nose.
     for (const [base,span,width] of [[5.58,2.43,.073],[5.86,2.38,.068],[6.14,2.27,.060]]) {
       const crease = [];
@@ -98,7 +109,7 @@
       const sin = Math.sin(angle), cos = Math.cos(angle);
       const temple = Math.exp(-((Math.abs(angle) - 1.18) ** 2) / .08);
       const rim = 4.06 + 2.38 * cos + .49 * Math.cos(2 * angle - .7)
-        + .40 * Math.sin(3 * angle + .6) - 1.78 * temple
+        + .40 * Math.sin(3 * angle + .6) - (angle < 0 ? .94 : 1.78) * temple
         + (2.85*sin+.36)*Math.max(0,cos)**1.4;
       const bend = angle - .35 * Math.sin(t * Math.PI) + .11 * Math.sin(tau * t + angle) * t;
       const fullness = Math.sin(Math.min(1, t / .81) * Math.PI / 2);
@@ -305,6 +316,7 @@
       [y,1.34,1.40,.69,0,z],[y-.46,1.18,1.26,.64,0,z]], wool);
     return H.scaled(g,u);
   };
+  const neckRise = 1.4;
   const tailored = () => {
     const g=geometry(), T=H.trunk(false), hem=T.low-.95;
     // Straight lower panels bridge the hollow at the waist; the shoulder rolls back to the neck.
@@ -324,10 +336,41 @@
       const a=shirtWidth[i-1],b=shirtWidth[i],y=levels[i-1],h=levels[i];
       panel([[-a,y],[a,y],[b,h],[-b,h]],y<.9?"#34404b":mint,.05);
     }
+    // Leave the stand open in front. The shirt points turn down from its ends.
+    const stand=[[1.27,9.36,2.035],[1.99,9.48,1.16],[1.99,9.52,-1.13],
+      [1.31,9.58,-1.81],[0,9.58,-1.81]];
+    const collar=[[1.30,1.86],[2.11,1.14],[2.11,-1.14],[1.35,-1.87],[0,-1.87]];
     for(const s of [-1,1]){
       const sidePanel=(xy,col,lift)=>panel(xy.map(([x,y])=>[s*x,y]),col,lift);
-      sidePanel([[1.04,4.75],[2.65,7.02],[2.17,7.26],[2.58,7.54],[1.54,8.65]],"#99918a",.18);
-      sidePanel([[.05,8.42],[.76,7.76],[1.18,8.5],[.83,8.91]],"#deebe1",.22);
+      const at=([x,y,z])=>[s*x,y,z];
+      const base=([x,,z])=>[s*x*1.07,8.94,z*1.04];
+      const inside=([x,y,z])=>[s*x*.94,y+.075,z*.97];
+      for(let i=1;i<stand.length;i++){
+        const a=stand[i-1], b=stand[i];
+        H.both(g,[base(a),base(b),at(b),at(a)],"#bed3ce");
+        H.both(g,[at(a),at(b),inside(b),inside(a)],"#795545");
+      }
+      const edge=([x,z],top)=>[s*x*(top ? 1 : 1.18),top ? 9.16-.10*z : 8.40,z*(top ? 1 : 1.16)];
+      for(let i=1;i<collar.length;i++){
+        const a=collar[i-1], b=collar[i];
+        H.both(g,[edge(a,false),edge(b,false),edge(b,true),edge(a,true)],"#675f5b");
+      }
+      // Break the lapel at each change of slope on the chest so it stays above the coat.
+      const fold=(points,col,trim,depth)=>H.slab(g,points.map(([x,y,z])=>[s*x,y,z-depth]),
+        H.FRONT,depth,1,col,trim);
+      const lapel=(xy,col)=>fold(xy.map(([x,y])=>[x,y,zAt(y)+.14]),col,"#5c524d",.19);
+      lapel([[1.03,4.8],[2.51,6.8],[1.34,6.8]],"#a2988c");
+      lapel([[1.34,6.8],[2.51,6.8],[2.95,7.4],[2.13,7.64],[1.46,7.49]],"#a2988c");
+      lapel([[1.46,7.49],[2.13,7.64],[2.58,7.85],[1.51,7.85]],"#756b64");
+      lapel([[1.51,7.85],[2.58,7.85],[1.72,8.95],[1.2,8.95]],"#756b64");
+      // Carry the throat down into the V, with a narrow contact shadow inside each fold.
+      const tip=[.13,8.56,2.28], turn=[.72,9.02,2.12], high=stand[0];
+      const low=[0,8.60,2.18], mid=[.65,9.13,2.01], top=inside(high);
+      H.poly(g,[at([0,8.43,2.26]),at(tip),at(turn),at(mid),at(low)],"#895e48",H.FRONT);
+      H.poly(g,[at(turn),at(high),top,at(mid)],"#795545",H.FRONT);
+      H.poly(g,[at(low),at(mid),top,at([0,9.40,1.93])],"#ce996d",H.FRONT);
+      fold([[1.12,7.64,2.83],[1.54,8.79,2.31],high,turn,tip],
+        "#e3efeb","#799593",.235);
       sidePanel([[1.74,1.42],[3.13,1.59],[3.13,1.77],[1.74,1.6]],"#605b57",.11);
     }
     for(const y of [3.3,4.8,6.25,7.55]) panel([[-.08,y],[.08,y],[.08,y+.16],[-.08,y+.16]],"#879b93",.12);
@@ -411,8 +454,22 @@
       club: () => ({ default: geometry(), rest: { x: .95, z: .05 } }),
       model(k, wear) {
         const body = wear();
+        // Taper the neck inside the stand and bring the throat forward into the opening.
+        const v = body.torso.verts;
+        for (let i=0;i<v.length;i+=3) {
+          if (v[i+1] < 9*k.u) continue;
+          if (v[i+1] < 9.4*k.u) {
+            v[i] *= .89;
+            if (v[i+2] > 1.5*k.u) v[i+2] *= 1.15;
+            continue;
+          }
+          v[i] *= .79;
+          v[i+1] += neckRise*k.u;
+          if (v[i+2] > 0) v[i+2] *= 1.17;
+        }
         body.torso = merge(body.torso, H.scaled(tailored(), k.u));
         body.arm = body.armL = upperSleeve(body, k.u);
+        k.parts.head.position.y += neckRise*k.u;
         body.headOpen = H.scaled(face(false), k.u);
         body.headClosed = H.scaled(face(true), k.u);
         return body;
