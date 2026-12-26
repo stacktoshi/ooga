@@ -1,1 +1,15 @@
-{"format":1,"room":"-10.915214,-7,20.528532"}
+{
+  "format": 1,
+  "room": "-10.915214,-7,20.528532",
+  "palette": "cedar",
+  "lighting": "amber",
+  "furniture": "console",
+  "art": "mountains",
+  "rug": "diamond",
+  "shelf": [
+    "plant",
+    "books",
+    "plant"
+  ],
+  "welcome": "Aloha"
+}
