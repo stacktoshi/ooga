@@ -11,5 +11,11 @@
     "books",
     "plant"
   ],
-  "welcome": "Aloha"
+  "welcome": "Aloha",
+  "layouts": [
+    {
+      "name": "Beach suite",
+      "interior": "room-data.json"
+    }
+  ]
 }
